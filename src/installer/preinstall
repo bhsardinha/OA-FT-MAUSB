@@ -1,0 +1,6 @@
+#!/bin/bash
+# Main package: removes every earlier version of ours first (saved mixes are kept), so the new files go into a clean system.
+cd "$(dirname "$0")" || exit 1
+./uninstall.sh --update || { echo "an earlier OA FT MAUSB could not be removed" >&2; exit 1; }
+./maudio.sh --list | sed "s/^/M-Audio's driver found: /"
+exit 0

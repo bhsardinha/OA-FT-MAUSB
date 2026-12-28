@@ -1,0 +1,4 @@
+#!/bin/bash
+# MIDI package: macOS starts the MIDI server again by itself when a program needs it, and it then loads the driver.
+killall MIDIServer 2>/dev/null
+exit 0

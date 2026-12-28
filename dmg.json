@@ -1,0 +1,4 @@
+{ "name": "OA FT MAUSB",
+  "subtitle": "For the M-Audio Fast Track Pro",
+  "step": "Quit audio programs before installing: sound stops for a few seconds",
+  "requirements": [["macOS", "10.13 to 15"], ["Mac", "Intel, USB port"], ["Security", "SIP turned off"]] }

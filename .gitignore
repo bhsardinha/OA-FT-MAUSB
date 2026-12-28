@@ -1,0 +1,9 @@
+.DS_Store
+._*
+*.lock
+*.lock~
+build/
+DerivedData/
+xcuserdata/
+docs/re/db/*.sqlite
+docs/re/db/cache/

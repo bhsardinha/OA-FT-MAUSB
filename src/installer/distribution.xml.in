@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="1">
+    <title>OpenAudio FT MAUSB @VERSION@</title>
+    <welcome file="welcome.html" mime-type="text/html"/>
+    <conclusion file="conclusion.html" mime-type="text/html"/>
+    <options customize="always" require-scripts="false" rootVolumeOnly="true" hostArchitectures="x86_64,arm64"/>
+    <allowed-os-versions><os-version min="10.13"/></allowed-os-versions>
+    <script><![CDATA[
+// the paths come from maudio.sh --paths (build-pkg.sh)
+var P = [
+@PATHS@
+];
+function maudio() { for (var i = 0; i < P.length; i++) if (system.files.fileExistsAtPath(P[i])) return true; return false; }
+    ]]></script>
+    <choices-outline><line choice="main"/><line choice="midi"/><line choice="maudio"/></choices-outline>
+    <choice id="main" title="Audio driver and panel" description="Replaces any earlier version. Saved mixes are kept." start_selected="true" start_enabled="false">
+        <pkg-ref id="com.openaudio.ftmausb.pkg"/></choice>
+    <choice id="midi" title="MIDI driver" description="For the MIDI port of the Fast Track Pro." start_selected="true">
+        <pkg-ref id="com.openaudio.ftmausb.midi.pkg"/></choice>
+    <choice id="maudio" title="Delete M-Audio's Fast Track Pro driver" description="M-Audio's driver for the Fast Track Pro is on this Mac. It cannot run beside this one. Deletes the driver, its control panel and its background helper. Settings saved by it are kept. The Mac must restart." start_visible="maudio()" start_selected="maudio()" start_enabled="maudio()">
+        <pkg-ref id="com.openaudio.ftmausb.maudio.pkg"/></choice>
+    <pkg-ref id="com.openaudio.ftmausb.pkg" version="@VERSION@" onConclusion="none">main.pkg</pkg-ref>
+    <pkg-ref id="com.openaudio.ftmausb.midi.pkg" version="@VERSION@" onConclusion="none">midi.pkg</pkg-ref>
+    <pkg-ref id="com.openaudio.ftmausb.maudio.pkg" version="@VERSION@" onConclusion="RequireRestart">maudio.pkg</pkg-ref>
+</installer-gui-script>

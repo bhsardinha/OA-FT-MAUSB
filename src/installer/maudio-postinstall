@@ -1,0 +1,17 @@
+#!/bin/bash
+# "Delete M-Audio's drivers": chosen by the user in the Installer, shown there only when something was found.
+cd "$(dirname "$0")" || exit 1
+if [ -n "${COMMAND_LINE_INSTALL:-}" ]; then      # /usr/sbin/installer asks nobody: say what is there, delete nothing
+  ./maudio.sh --list && echo "not deleted (command line install). To delete: sudo '/Library/Application Support/OpenAudio/FT MAUSB/maudio.sh' --delete"
+  exit 0
+fi
+OUT=$(./maudio.sh --delete); OK=$?; printf '%s\n' "$OUT"
+if [ $OK != 0 ]; then
+  CU=$(stat -f %Su /dev/console 2>/dev/null); LEFT=$(printf '%s\n' "$OUT" | sed -n 's/^could not delete: //p')
+  launchctl asuser "$(id -u "$CU")" sudo -u "$CU" osascript - "$LEFT" >/dev/null 2>&1 <<'A'
+on run a
+  display dialog "macOS did not allow these files to be deleted:" & return & return & (item 1 of a) with title "OA FT MAUSB" buttons {"OK"} default button 1 with icon caution giving up after 120
+end run
+A
+fi
+exit 0
