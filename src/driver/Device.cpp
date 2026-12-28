@@ -50,6 +50,7 @@ void Device::open(Events e) {
 
 void Device::poll() {
     if (!opened_) return;
+    if (quietUntil_ && mach_absolute_time() > quietUntil_) { quietUntil_ = 0; if (clients_ > 0) unit_->startStream(); }      // the restart never came: play on
     if (tick_++ % 12 && !model().isPlain() && mach_absolute_time() > metersWanted_) return;         // a plain unit is not asked anything: looking is free, and finds a slip sooner. The others at M-Audio's pace: 12 a second while a panel reads the meters, else one (F0120, F0072)
     const auto s = unit_->poll(); { Guard g(state_); status_ = s; }
     // s.external too: external_ changes before the unit is told (changeClock), and until then the rate read is its own clock's, not the S/PDIF one's
@@ -57,6 +58,7 @@ void Device::poll() {
 }
 
 bool Device::startIO() {
+    if (quietUntil_) return false;
     if (clients_++ > 0) return true;
     { Guard g(usb_->lock); lastMach_ = 0; }
     __block bool ok = false;
@@ -67,6 +69,9 @@ bool Device::startIO() {
 }
 
 void Device::stopIO() { if (clients_ > 0 && --clients_ == 0) dispatch_sync(queue_, ^{ unit_->stopStream(); }); }
+
+// Before the installer or the uninstaller restarts the sound system: on macOS 10.13 the whole Mac panics when coreaudiod is killed with packets still queued (R41). Returns once nothing is on its way.
+void Device::quiet() { dispatch_sync(queue_, ^{ quietUntil_ = mach_absolute_time() + uint64_t(nanosToMach(10e9)); unit_->stopStream(); }); }
 
 void Device::changeRate(uint32_t r) { dispatch_sync(queue_, ^{ if (unit_->setRate(r) == UsbStatus::Ok) rate_ = r; asked_ = 0; }); }
 

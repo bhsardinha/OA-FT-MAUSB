@@ -31,6 +31,7 @@ public:
     uint32_t rate() const { return rate_; }
     bool externalClock() const { return external_; }
     bool running() const { return clients_ > 0; }
+    void quiet();                                                                                    // ends the streams for 10 s, whoever plays
 
     bool startIO();                                      // waits for the first timestamp, so CoreAudio never sees an unset clock
     void stopIO();
@@ -69,7 +70,7 @@ private:
     void poll();
     std::unique_ptr<Transport> usb_; std::unique_ptr<Unit> unit_; const std::string uid_, name_;
     dispatch_queue_t queue_; dispatch_source_t timer_ = nullptr; Events events_;
-    std::atomic<uint32_t> rate_{48000}; std::atomic<bool> external_{false}; std::atomic<int> clients_{0}; bool opened_ = false; uint32_t asked_ = 0;
+    std::atomic<uint32_t> rate_{48000}; std::atomic<bool> external_{false}; std::atomic<int> clients_{0}; std::atomic<uint64_t> quietUntil_{0}; bool opened_ = false; uint32_t asked_ = 0;
     double lastSample_ = 0; uint64_t lastMach_ = 0, lastSeed_ = 0;
     void store();                                        // writes mix, scenes and settings a second after the last change
     mutable Lock state_; Mix mix_; Settings settings_; CFMutableDictionaryRef scenes_; Unit::Status status_; std::atomic<uint64_t> metersWanted_{0}; bool saving_ = false; int tick_ = 0;

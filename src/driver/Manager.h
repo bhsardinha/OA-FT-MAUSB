@@ -19,6 +19,7 @@ private:
     dispatch_queue_t queue_ = nullptr; IONotificationPortRef port_ = nullptr; Arrive arrive_; Leave leave_; Wake wake_; io_connect_t root_ = 0; IONotificationPortRef powerPort_ = nullptr; io_object_t powerNote_ = 0;
     struct Present { std::string uid; uint32_t location; bool plain; };
     std::map<uint64_t, Present> present_;                // by IORegistry entry id
+    std::map<uint32_t, uint64_t> refused_;               // by location: the entry of a unit that stayed with macOS
     void gone(uint64_t key);                             // tells CoreAudio, then looks whether something is plugged in there again
 };
 

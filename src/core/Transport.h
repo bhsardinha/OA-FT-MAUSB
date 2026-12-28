@@ -42,6 +42,8 @@ public:
     // buffer been released. 0 = leave the unit to macOS, for good. Units that never need it (Model::plain) keep the default.
     virtual UsbStatus reset(uint8_t configuration) { (void)configuration; return UsbStatus::Stall; }
 
+    bool taken = false;                                          // reset() was done already, before the unit was shown (driver/Manager.cpp)
+
     virtual uint64_t frameNow() = 0;                             // absolute (micro)frame number
     virtual uint8_t* allocate(size_t bytes, uint8_t endpoint) = 0;
     virtual void release(uint8_t*) = 0;

@@ -129,7 +129,8 @@ UsbStatus UsbTransport::reset(uint8_t configuration) {
     auto lost = [&](UsbStatus r) { { Guard g(lock); gone_ = true; } forget(location_); if (UsbTransport::lost()) UsbTransport::lost()(location_); return r; };
     io_service_t s = find(before); if (!s) return lost(UsbStatus::NoDevice);
     DeviceFace d = face(s); IOObjectRelease(s); if (!d) return lost(UsbStatus::NoDevice);
-    IOReturn r = (*d)->USBDeviceOpenSeize(d); if (r == kIOReturnSuccess) { r = (*d)->USBDeviceReEnumerate(d, 0); (*d)->USBDeviceClose(d); }
+    IOReturn r = (*d)->USBDeviceOpenSeize(d); for (int i = 0; i < 100 && r == kIOReturnExclusiveAccess; i++) { usleep(10000); r = (*d)->USBDeviceOpenSeize(d); }      // modeservice has it for a moment
+    if (r == kIOReturnSuccess) { r = (*d)->USBDeviceReEnumerate(d, 0); (*d)->USBDeviceClose(d); }
     (*d)->Release(d); d = nullptr; if (r != kIOReturnSuccess) { hold(location_, before); return statusOf(r) == UsbStatus::Ok ? UsbStatus::Stall : statusOf(r); }
     if (!configuration) { forget(location_); return UsbStatus::Ok; }                                  // given back: macOS sets it up as if just plugged in
     uint64_t entry = 0;
@@ -139,6 +140,8 @@ UsbStatus UsbTransport::reset(uint8_t configuration) {
     }
     if (!d) return lost(UsbStatus::NoDevice);
     r = (*d)->SetConfigurationV2(d, configuration, false, false); (*d)->USBDeviceClose(d);
+    if (r == kIOReturnNotPermitted)                                                                   // macOS before 14 (F0189): modeservice does it as administrator; 3 s at most
+        for (int i = 0; i < 300 && r != kIOReturnSuccess; i++) { usleep(10000); uint64_t e = 0; s = find(e); if (!s) continue; if (e == entry && numberOf(s, CFSTR("kUSBCurrentConfiguration")) == configuration) r = kIOReturnSuccess; IOObjectRelease(s); }
     std::map<uint8_t, int> wanted; for (auto& a : config_.alts) if (a.data.address) wanted[a.interface] = 1;
     auto all = [&] { for (auto& w : wanted) if (!interfaces_.count(w.first)) return false; return true; };
     for (int i = 0; r == kIOReturnSuccess && i < 100 && !all(); i++) { if (i) usleep(10000); claim(d); }

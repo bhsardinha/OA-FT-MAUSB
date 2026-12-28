@@ -97,6 +97,7 @@ UsbStatus Unit::attach(uint32_t rate, bool start) {
     if (model_.isPlain() && !model_.mode.fits(rate_)) rate_ = rate_ % 44100 ? 48000 : 44100;
     attached_ = true; flushAll(); untouched_ = false;                                                // after the Mac slept a plain unit is started afresh by the next stream
     if (start) return startStream();
+    if (usb_.taken) { usb_.taken = false; held_ = untouched_ = true; }                               // by the driver, before it showed the unit
     return model_.isPlain() && !held_ ? take() : UsbStatus::Ok;                                      // at once, as M-Audio's kext does first of all (R15-pro.md): else macOS shows it twice, and its MIDI port is missing
 }
 
@@ -127,7 +128,11 @@ UsbStatus Unit::streamPlain() {
         const AltSetting* a = Model::plainSetting(c, way ? p.in[k] : p.out[k], !way, m, rate_); if (!a) return UsbStatus::Stall;
         (way ? in : out).push_back(*a);
     }
-    if (afresh) for (auto* v : {&out, &in}) for (auto& a : *v) {
+    // Output, input, output, input. The bus time seems to be given out in the order the interfaces are switched on, and behind a high-speed hub (every port of many Macs) the rest of a packet
+    // over 188 bytes was damaged with M-Audio's order (outputs first: 24-bit) and with the inputs first (16-bit at 48 kHz). Taking turns was clean in every mode tried (F0192; macOS 10.13.6).
+    // macOS reports nothing of the damage.
+    std::vector<const AltSetting*> turns; for (size_t k = 0; k < 2; k++) for (auto* v : {&out, &in}) if (k < v->size()) turns.push_back(&(*v)[k]);
+    if (afresh) for (auto* t : turns) { const AltSetting& a = *t;
         UsbStatus st = usb_.control({1, 0x0b, a.alt, a.interface, 0}).status;
         if (st == UsbStatus::Ok) st = usb_.control({0x22, 1, 0x0100, a.data.address, 3}, le(rate_, 3)).status;        // inputs too, as M-Audio (F0180)
         if (st != UsbStatus::Ok) return st;

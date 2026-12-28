@@ -283,6 +283,7 @@ OSStatus setData(AudioServerPlugInDriverRef, AudioObjectID id, pid_t, const Audi
 #ifdef FT_EMULATED
     if (p == kDevice && a->mSelector == kSettingsProp) if (auto x = plist()) if (CFDictionaryContainsKey(x, CFSTR("testReplug"))) { replug(d->uid(), d->model().productId); return noErr; }
 #endif
+    if (p == kDevice && a->mSelector == kSettingsProp) if (auto x = plist()) if (CFDictionaryContainsKey(x, CFSTR("quiet"))) { d->quiet(); return noErr; }      // installer/giveback.cpp --quiet
     if (p == kDevice && a->mSelector == kSettingsProp) { auto x = plist(); if (!x) return kAudioHardwareBadPropertySizeError; d->setSettings(x); return noErr; }
     if (p == kVolume || p == kMute) {
         if (n != 4) return kAudioHardwareBadPropertySizeError; Mix m = d->mix(); Mix::Output& o = m.mixes[size_t(d->model().outputPair(int(ch - 1) / 2))]; const bool left = (ch - 1) % 2 == 0;

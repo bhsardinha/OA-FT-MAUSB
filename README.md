@@ -19,9 +19,9 @@ Two preamps, four outputs, S/PDIF and MIDI, all powered by one USB cable. But co
 
 ## Built for the macOS of today
 
-- **No kernel extension.** The driver is a plug-in of macOS's own sound system. It installs without a restart, and if something goes wrong in it, the sound stops, not your Mac.
+- **No kernel extension.** The driver is a plug-in of macOS's own sound system. It installs without a restart.
 - **Written from scratch.** We studied how M-Audio's driver talks to the interface and wrote new code that speaks the same language.
-- **Nothing in the background.** No agent, no helper, no login item. Close the panel and everything keeps working.
+- **Nothing to keep open.** No login item, no menu bar icon. Close the panel and everything keeps working.
 - **A panel that tells you the truth.** Channels, sample depth, clock and lock, the real round trip in milliseconds, and a counter for every dropout.
 - **A clean installer.** It finds M-Audio's old driver and offers to delete it. The uninstaller gives the interface back to macOS.
 

@@ -112,16 +112,19 @@ build/midiclient: midi/midiclient.cpp Makefile
 # on a pretend Mac holding M-Audio's own files, and the finished package.
 UNAPP = build/Uninstall OA FT MAUSB.app
 build/giveback: $(call OBJ,installer/giveback.cpp driver/UsbTransport.cpp $(CORE))
-	clang++ $(CXXFLAGS) -o $@ $^ -framework IOKit -framework CoreFoundation
+	clang++ $(CXXFLAGS) -o $@ $^ -framework IOKit -framework CoreFoundation -framework CoreAudio
 build/icons/UninstallIcon.icns: panel/AppIcon.png installer/oakit/icon.py
 	mkdir -p build/icons && ./installer/oakit/python installer/oakit/icon.py badge panel/AppIcon.png build/icons
+build/modeservice: $(call OBJ,driver/modeservice.cpp core/ModelTable.cpp)
+	clang++ $(CXXFLAGS) -o $@ $^ -framework IOKit -framework CoreFoundation
+	codesign --force --sign - $@
 uninstaller: build/giveback installer/Uninstaller.mm installer/Uninstaller-Info.plist installer/uninstall.sh build/icons/UninstallIcon.icns
 	rm -rf "$(UNAPP)" && mkdir -p "$(UNAPP)/Contents/MacOS" "$(UNAPP)/Contents/Resources"
 	cp installer/Uninstaller-Info.plist "$(UNAPP)/Contents/Info.plist" && cp build/icons/UninstallIcon.icns "$(UNAPP)/Contents/Resources/AppIcon.icns" && install -m 755 installer/uninstall.sh build/giveback "$(UNAPP)/Contents/Resources/"
 	clang++ -fobjc-arc -Wall -Wextra -arch x86_64 -arch arm64 -mmacosx-version-min=10.13 -o "$(UNAPP)/Contents/MacOS/Uninstall OA FT MAUSB" installer/Uninstaller.mm -framework AppKit
 	codesign --force --sign - "$(UNAPP)/Contents/Resources/giveback"
 	codesign --force --sign - "$(UNAPP)"
-installer: uninstaller
+installer: uninstaller build/modeservice
 	$(MAKE) -j2 driver midi panel UNITS=
 	./installer/build-pkg.sh
 build/releasedcheck: $(call OBJ,driver/releasedcheck.cpp core/ModelTable.cpp)

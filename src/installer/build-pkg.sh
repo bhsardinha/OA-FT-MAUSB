@@ -20,7 +20,7 @@ MODELS=$(ids "$DRV"); [ -n "$MODELS" ] && [ "$MODELS" = "$(ids "$MIDI")" ] || { 
 rm -rf "$OUT"; R=$OUT/root; mkdir -p "$R/main/Library/Audio/Plug-Ins/HAL" "$R/main/Applications" "$R/main$SUPPORT" "$R/midi/Library/Audio/MIDI Drivers" $OUT/{s-main,s-midi,s-maudio,pages,dmg}
 cp -R "$DRV" "$R/main/Library/Audio/Plug-Ins/HAL/"; cp -R "$APP" "$R/main/Applications/"; cp -R "$MIDI" "$R/midi/Library/Audio/MIDI Drivers/"
 sed "s/^RELEASED=\"[^\"]*\"/RELEASED=\"$MODELS\"/" $HERE/maudio.sh > $OUT/maudio.sh; grep -q "^RELEASED=\"$MODELS\"" $OUT/maudio.sh; chmod 755 $OUT/maudio.sh
-install -m 755 $HERE/uninstall.sh $OUT/maudio.sh build/giveback "$R/main$SUPPORT/"
+install -m 755 $HERE/uninstall.sh $OUT/maudio.sh build/giveback build/modeservice "$R/main$SUPPORT/"; install -m 644 $HERE/mode.plist "$R/main$SUPPORT/"
 install -m 755 $HERE/preinstall $HERE/postinstall $HERE/uninstall.sh $OUT/maudio.sh $OUT/s-main/
 install -m 755 $HERE/midi-postinstall $OUT/s-midi/postinstall
 install -m 755 $HERE/maudio-postinstall $OUT/s-maudio/postinstall; install -m 755 $OUT/maudio.sh $OUT/s-maudio/

@@ -14,6 +14,15 @@ static os_log_t gLog = os_log_create("com.openaudio.ftmausb", "driver");
 
 static uint64_t entryId(io_service_t s) { uint64_t id = 0; IORegistryEntryGetRegistryEntryID(s, &id); return id; }
 
+static uint64_t entryAt(uint32_t location) {
+    io_iterator_t it = 0; uint64_t id = 0; if (IOServiceGetMatchingServices(kIOMasterPortDefault, IOServiceMatching("IOUSBHostDevice"), &it) != KERN_SUCCESS) return 0;
+    while (io_service_t s = IOIteratorNext(it)) {
+        uint32_t at = 0; if (CFTypeRef n = IORegistryEntryCreateCFProperty(s, CFSTR("locationID"), nullptr, 0)) { if (CFGetTypeID(n) == CFNumberGetTypeID()) CFNumberGetValue(CFNumberRef(n), kCFNumberSInt32Type, &at); CFRelease(n); }
+        if (at == location) id = entryId(s); IOObjectRelease(s);
+    }
+    IOObjectRelease(it); return id;
+}
+
 void Manager::add(io_service_t s) {
     uint32_t location = 0, pid = 0;
     auto number = [&](CFStringRef k, uint32_t& v) { if (CFTypeRef n = IORegistryEntryCreateCFProperty(s, k, nullptr, 0)) { if (CFGetTypeID(n) == CFNumberGetTypeID()) CFNumberGetValue(CFNumberRef(n), kCFNumberSInt32Type, &v); CFRelease(n); } };
@@ -22,6 +31,11 @@ void Manager::add(io_service_t s) {
     for (auto& p : present_) if (p.second.plain && p.second.location == location) return;             // back from a reset of ours, or plugged in again at once: gone() looks again
     std::string why; auto t = UsbTransport::open(s, why);
     if (!t) { os_log_error(gLog, "%{public}s at 0x%08x: %{public}s", m->name, location, why.c_str()); return; }
+    if (m->isPlain()) {                                                                               // shown only once it is ours: until then macOS shows it with its own driver, and two at a time would be one too many
+        if (refused_[location] == entryId(s)) return;                                                 // tried already; plugged in again it is another entry
+        const UsbStatus r = t->reset(m->plain.configuration); t->taken = r == UsbStatus::Ok;
+        if (!t->taken) { os_log_error(gLog, "%{public}s at 0x%08x stays with macOS: %d", m->name, location, int(r)); t.reset(); refused_[location] = entryAt(location); return; }
+    }
     char uid[64]; snprintf(uid, sizeof uid, "OpenAudioFT:%s:%08x", m->id, location);                  // the units carry no serial number
     present_[entryId(s)] = {uid, location, m->isPlain()}; os_log(gLog, "%{public}s at 0x%08x", m->name, location);
     arrive_(std::unique_ptr<Device>(new Device(std::move(t), uid, m->name)));

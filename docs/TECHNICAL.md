@@ -9,7 +9,7 @@
 | `OA FT MAUSB.app` | `/Applications` | Control panel. Talks to the driver through CoreAudio properties; the driver works without it |
 | Support folder | `/Library/Application Support/OpenAudio/FT MAUSB` | The uninstaller's scripts |
 
-There is no kernel extension, background agent or login item.
+There is no kernel extension or login item. On macOS 13 and older one small system service runs (`modeservice`): those versions let only an administrator switch the Fast Track Pro to its full mode. It does that when a unit arrives, and nothing else. macOS 14 and later do not need it, and it is not started there.
 
 ## Why the interface needs a driver
 
