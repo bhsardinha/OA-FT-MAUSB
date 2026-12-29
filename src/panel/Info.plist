@@ -7,7 +7,7 @@
 	<key>CFBundleIdentifier</key><string>com.openaudio.ftmausb.panel</string>
 	<key>CFBundleName</key><string>OA FT MAUSB</string>
 	<key>CFBundlePackageType</key><string>APPL</string>
-	<key>CFBundleShortVersionString</key><string>0.1.1</string>
+	<key>CFBundleShortVersionString</key><string>0.2.0</string>
 	<key>CFBundleVersion</key><string>1</string>
 	<key>LSMinimumSystemVersion</key><string>10.13</string>
 	<key>NSHighResolutionCapable</key><true/>

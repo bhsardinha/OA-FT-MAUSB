@@ -1,0 +1,3 @@
+#include "../panel/version.h"
+1 VERSIONINFO FILEVERSION VERSION_NUMBER PRODUCTVERSION VERSION_NUMBER
+{ BLOCK "StringFileInfo" { BLOCK "040904b0" { VALUE "FileDescription", "Fast Track Pro ASIO, one buffer size with the panel" VALUE "ProductName", "OpenAudio FT MAUSB" VALUE "FileVersion", VERSION_TEXT VALUE "ProductVersion", VERSION_TEXT } } BLOCK "VarFileInfo" { VALUE "Translation", 0x409, 1200 } }

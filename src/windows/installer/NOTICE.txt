@@ -1,0 +1,30 @@
+OpenAudio FT MAUSB for Windows: what is in this package
+
+An unofficial package that keeps the M-Audio Fast Track Pro working on Windows 10 and 11.
+Not made, endorsed or supported by M-Audio, inMusic, Avid or Microsoft.
+
+M-AUDIO'S, UNMODIFIED (driver 6.1.11, 2015, the last one released)
+  driver\MAudioFastTrackPro.sys, .inf, .cat    the driver
+  MAudioFastTrackPro_Asio64.dll                ASIO for 64-bit programs
+  x86\MAudioFastTrackPro_Asio.dll              ASIO for 32-bit programs
+  DeviceInterface.dll, x86\DeviceInterface.dll, x86\DriverInterface.exe    the way to the driver's settings
+  x86\AudioDevMon.exe                          the service that finds the interface when it is plugged in
+These files belong to M-Audio / inMusic Brands, Inc. and their licensors.
+
+LEFT OUT of M-Audio's package
+  its control panel, the firmware updater and the firmware, the driver replacer, the Pro Tools part
+
+MICROSOFT'S, UNMODIFIED, installed only when missing
+  Visual C++ 2005 libraries, which M-Audio's programs need
+
+OURS
+  OA FT MAUSB.exe, the control panel, and this installer.
+  OA FT MAUSB ASIO.dll, x86\OA FT MAUSB ASIO.dll: what audio programs open. They pass everything on to M-Audio's ASIO files and keep
+  one buffer size for the program and the panel.
+  License: PolyForm Noncommercial 1.0.0 (LICENSE.txt). The panel's font is Inter, SIL Open Font License (Inter-LICENSE.txt).
+
+WHAT THE INSTALLER CHANGES IN WINDOWS
+  It adds the driver and its service, the ASIO entries, and the driver's signer (Avid Technology, Inc.) to the publishers this PC trusts.
+  Uninstalling takes all of it out again; Microsoft's libraries stay.
+
+https://github.com/bhsardinha/OA-FT-MAUSB

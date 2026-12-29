@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 (2026-12-28)
+The Fast Track Pro on Windows 10 and 11. The Mac version does not change: its download is still 0.1.1.
+* One installer around M-Audio's last driver (6.1.11, unmodified): driver, ASIO for 64-bit and 32-bit programs, Windows sound and MIDI. An uninstaller that takes all of it out again.
+* New control panel: channels, clock, sample rate, buffer size, round trip.
+* One buffer size for the DAW and the panel, whichever changes it.
+* Windows' own sound follows the sample rate chosen in the panel, and plays at the right speed after a change of channels.
+* With S/PDIF in on, panel and driver follow the sample rate of the connected device; it cannot be changed by hand.
+
 ## 0.1.1 (2026-12-28)
 * macOS 13 and older: the Fast Track Pro is switched to its full mode by a small system service, because these versions let only an administrator do it. Before, the unit stayed in macOS's limited mode there and showed up twice.
 * The driver shows the unit only once it is its own.
